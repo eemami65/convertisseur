@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Convertisseur</title>
+    <style>
+        body { font-family: Arial; max-width: 500px; margin: 50px auto; }
+        select, input, button { width: 100%; padding: 10px; margin: 10px 0; font-size: 16px; }
+        button { background: #007bff; color: white; border: none; cursor: pointer; }
+        #resultat { font-size: 24px; font-weight: bold; color: #007bff; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>🔄 Convertisseur</h1>
+
+    <label>Type de conversion :</label>
+    <select id="type" onchange="updateUnites()">
+        <option value="temperature">🌡️ Température</option>
+        <option value="distance">📏 Distance</option>
+        <option value="poids">⚖️ Poids</option>
+        <option value="vitesse">💨 Vitesse</option>
+    </select>
+
+    <label>Valeur :</label>
+    <input type="number" id="valeur" placeholder="Entrez une valeur">
+
+    <label>De :</label>
+    <select id="unite_de"></select>
+
+    <label>Vers :</label>
+    <select id="unite_vers"></select>
+
+    <button onclick="convertir()">Convertir</button>
+
+    <div id="resultat"></div>
+
+    <script>
+        const unites = {
+            temperature: ["Celsius", "Fahrenheit", "Kelvin"],
+            distance: ["Mètres", "Kilomètres", "Miles", "Pieds"],
+            poids: ["Kilogrammes", "Grammes", "Livres", "Onces"],
+            vitesse: ["km/h", "m/s", "mph", "Nœuds"],
+        };
+
+        function updateUnites() {
+            const type = document.getElementById("type").value;
+            const opts = unites[type].map(u => `<option>${u}</option>`).join("");
+            document.getElementById("unite_de").innerHTML = opts;
+            document.getElementById("unite_vers").innerHTML = opts;
+        }
+
+        async function convertir() {
+            const valeur = document.getElementById("valeur").value;
+            if (valeur === "") {
+                document.getElementById("resultat").textContent = "⚠️ Veuillez entrer une valeur.";
+            return;
+            }
+            const type = document.getElementById("type").value;
+            const de = document.getElementById("unite_de").value;
+            const vers = document.getElementById("unite_vers").value;
+
+            const response = await fetch("/convertir", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({ valeur, type, de, vers })
+            });
+            const data = await response.json();
+            document.getElementById("resultat").textContent = `= ${data.resultat}`;
+        }
+
+        updateUnites();
+    </script>
+</body>
+</html>
